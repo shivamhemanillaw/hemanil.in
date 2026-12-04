@@ -491,17 +491,17 @@
                         <form onsubmit="handleFormSubmit(event)" class="space-y-4">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Full Name *</label>
-                                <input type="text" required class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-navy-900 text-sm">
+                                <input type="text" required name="Full_Name" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-navy-900 text-sm">
                             </div>
 
                             <div class="grid sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Mobile Number *</label>
-                                    <input type="tel" required class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-navy-900 text-sm">
+                                    <input type="tel" required name="Mobile_Number" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-navy-900 text-sm">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Email Address</label>
-                                    <input type="email" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-navy-900 text-sm">
+                                    <input type="email" name="Email_Address" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-navy-900 text-sm">
                                 </div>
                             </div>
 
@@ -576,11 +576,43 @@
             menu.classList.toggle('hidden');
         }
 
-        function handleFormSubmit(e) {
-            e.preventDefault();
-            alert('Thank you. Your consultation request has been recorded. Adv. Shivam Sharma\'s chamber will respond shortly.');
-            e.target.reset();
-        }
+        async function handleFormSubmit(e) {
+  e.preventDefault();
+  const form = e.target;
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const originalText = submitBtn ? submitBtn.innerText : '';
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.innerText = 'Sending...';
+  }
+
+  try {
+    const formData = new FormData(form);
+    formData.append('_subject', 'New Consultation Inquiry - Hemanil Law Chambers');
+    formData.append('_captcha', 'false');
+
+    const response = await fetch('https://formsubmit.co/ajax/shivam.hemanillaw@gmail.com', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: formData
+    });
+
+    if (response.ok) {
+      alert('Thank you. Your consultation request has been sent. Adv. Shivam Sharma\'s chamber will respond shortly.');
+      form.reset();
+    } else {
+      alert('Unable to send right now. Please call or WhatsApp +91 9311902438 directly.');
+    }
+  } catch (err) {
+    alert('Network error. Please call or WhatsApp +91 9311902438 directly.');
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerText = originalText;
+    }
+  }
+}
+           
     </script>
 </body>
 </html>
